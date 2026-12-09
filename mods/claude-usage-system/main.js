@@ -8,7 +8,7 @@
 // Both files live in ~/.claude/claude-usage-system/.
 //
 // Layout: a block in a column. Its id defaults to "claude-usage-system"; a different id can be
-// passed as props.block. The mod resizes that block to fit its rows.
+// passed as props.block. The mod measures its content and resizes that block to fit it.
 //
 // Language: follows the machine's language; anything not in STRINGS falls back to English.
 // The command palette ("Claude Usage + System: Language → …") picks one by hand, kept in
@@ -27,6 +27,7 @@ const SYS_READ_MS = 3000;       // re-read sys.json
 const SYS_STALE_SEC = 20;       // older than this: hide the CPU and memory rows
 const SYS_RUN_TIMEOUT = 10 * 60 * 1000; // exec's upper limit; sysmon.mjs exits before it
 const GB = 1024 ** 3;
+const PAD_Y = 7;                // top and bottom padding of the block
 
 // One entry per language. `units` are the suffixes for days, hours and minutes, joined by `sep`.
 function lang(o) {
@@ -198,7 +199,7 @@ export default class ClaudeUsageSystem extends View {
     this.data = null;
     this.sys = null;
     this.width = 268;
-    this.rows = -1;
+    this.height = -1;
     const dir = `${home()}/.claude/claude-usage-system`;
     this.usagePath = `${dir}/usage.json`;
     this.sysPath = `${dir}/sys.json`;
@@ -303,13 +304,12 @@ export default class ClaudeUsageSystem extends View {
     ];
   }
 
-  // Height: Claude rows + the "Updated" line, then a divider and the CPU and memory rows if shown.
-  fit(count, sysCount) {
-    const rows = Math.max(1, count);
-    const key = rows * 10 + sysCount;
-    if (key === this.rows) return;
-    this.rows = key;
-    const px = 18 + rows * 27 + 16 + (sysCount ? 9 + sysCount * 27 : 0);
+  // Fit the block to the content's measured height plus the vertical padding, so rows never
+  // clip whatever the font, zoom or language. The content doesn't stretch, so this can't loop.
+  fit(contentHeight) {
+    const px = Math.ceil(contentHeight) + 2 * PAD_Y;
+    if (Math.abs(px - this.height) < 1) return;
+    this.height = px;
     if (!checking()) run("layout.resize", { id: this.block, px });
   }
 
@@ -319,15 +319,17 @@ export default class ClaudeUsageSystem extends View {
     const L = STRINGS[this.lang()];
     const list = this.windows(now);
     const sys = this.sysRows(L, now);
-    this.fit(list.length, sys.length);
     const age = this.data?.updatedAt ? now - this.data.updatedAt : null;
     const stale = age == null || age > STALE_SEC;
     const tone = (p) => (p >= 90 ? t.ansi1 : p >= 70 ? t.ansi3 : t.ansi2);
     const narrow = this.width < 160;
 
     const root = v_flex().id(MOD).size_full().min_h(0).bg(t.chrome).text_color(t.foreground)
-      .px(11).py(7).gap(4).overflow_hidden()
+      .px(11).py(PAD_Y).overflow_hidden()
       .on_size_change((size, cx) => { this.width = size.width; cx.notify(); });
+    // Everything goes in `body`, which keeps its natural height; its size sets the block's.
+    const body = v_flex().id(`${MOD}-body`).w_full().flex_none().gap(4)
+      .on_size_change((size) => this.fit(size.height));
     // Only the Claude rows dim when stale; CPU and memory are always current.
     const claude = v_flex().gap(4).when(stale, (el) => el.opacity(0.55));
 
@@ -347,18 +349,18 @@ export default class ClaudeUsageSystem extends View {
     if (narrow) {
       const nums = (rows) => rows.map((r) =>
         div().text_size(11).font_semibold().text_color(tone(r.used)).child(`${Math.round(r.used)}`));
-      return root.items_center().justify_center()
+      return root.child(body.items_center()
         .child(claude.items_center().children(list.length ? nums(list) : [div().text_size(11).text_color(t.dim).child("—")]))
-        .children(nums(sys));
+        .children(nums(sys)));
     }
 
     if (!list.length) {
-      return withSys(root.child(claude.child(div().text_size(11).text_color(t.dim).child(L.empty))));
+      return root.child(withSys(body.child(claude.child(div().text_size(11).text_color(t.dim).child(L.empty)))));
     }
 
     const note = (r) => r.reset == null ? "" : r.passed ? L.reset : `${left(L, r.reset - now)} · ${at(L, r.reset, now)}`;
-    return withSys(root.child(claude
+    return root.child(withSys(body.child(claude
       .children(list.map((r) => row(r, label(L, r.key), note(r))))
-      .child(div().text_size(10).text_color(t.dim).child(age == null ? "" : L.updated(ago(L, age))))));
+      .child(div().text_size(10).text_color(t.dim).child(age == null ? "" : L.updated(ago(L, age)))))));
   }
 }
