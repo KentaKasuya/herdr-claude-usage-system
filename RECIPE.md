@@ -38,7 +38,7 @@ When the block is narrower than 160px, it shows only the rounded percentages sta
   - `main.js`: the view. `herdr` functions: `home`, `appHome`, `readTextFile`, `exec`, `run("layout.resize", {id, px})`, `theme`, `checking`, `nextCommand`; `cx.timer.every`, `cx.spawn`, `cx.sleep`; `localStorage`.
   - `mod.json`: `"place": "none"` and the 16 `palette` entries, each running `claude-usage-system.lang-<code>` (or `lang-auto`), delivered to the view through `nextCommand()`.
   - `statusline.mjs` (Node.js): Claude Code's `statusLine` command. It reads the statusLine JSON on stdin and writes its `rate_limits` (`used_percentage`, `resets_at`) to `~/.claude/claude-usage-system/usage.json` as `{ updatedAt, windows: { <key>: { usedPct, resetsAt, seenAt } } }`. Several sessions write to the same file and an idle one repeats old numbers, so per window it keeps the later `resetsAt`, and for the same window the higher `usedPct`. `--then "<command>"` runs a previous statusLine command with the same input and prints its output, so an existing status line keeps working.
-  - `sysmon.mjs` (Node.js): started by the view with `exec("node", [sysmon.mjs])`. Every 3 s it writes `~/.claude/claude-usage-system/sys.json` as `{ updatedAt, cpuPct, memUsed, memTotal, locale }`. CPU is the busy share of `os.cpus()` times between samples; memory is `os.totalmem() - os.freemem()`. It exits after 9 minutes because `exec` allows at most 10; the view waits 5 s and starts it again. `sysmon.lock` (its PID) keeps a second copy from running.
+  - `sysmon.mjs` (Node.js): started by the view with `exec("node", [sysmon.mjs])`. Every 3 s it writes `~/.claude/claude-usage-system/sys.json` as `{ updatedAt, cpuPct, memUsed, memTotal, locale }`. CPU is the busy share of `os.cpus()` times between samples. Memory on Windows and Linux is `os.totalmem() - os.freemem()`; on macOS it runs `vm_stat` and uses Activity Monitor's "Memory Used" formula (active + inactive + speculative + wired + compressed - purgeable - file-backed pages, times the page size), falling back to `totalmem - freemem` if that fails. It exits after 9 minutes because `exec` allows at most 10; the view waits 5 s and starts it again. `sysmon.lock` (its PID) keeps a second copy from running.
 - Layout: one block in a sidebar column, e.g. between the agents list and the footer:
 
   ```json
@@ -65,7 +65,7 @@ When the block is narrower than 160px, it shows only the rounded percentages sta
 - Claude Code only sends `rate_limits` to the statusLine for plans that have them (Pro, Max). With an API key there is nothing to show.
 - Replacing the user's `statusLine` silently would remove their status line: chain the old command with `--then`.
 - CPU is computed from `os.cpus()` and can differ by a few points from Task Manager, Activity Monitor or `top`.
-- On macOS, `os.freemem()` excludes reclaimable cache, so memory reads higher than Activity Monitor's "Memory Used".
+- On macOS, `os.freemem()` leaves out reclaimable cache and reads far too high; that is why `sysmon.mjs` uses `vm_stat` there. Apple silicon has no separate GPU memory, so GPU use is already part of this number.
 - A mod can't learn its own block id, hence the `block` prop. A wrong id means the block keeps its layout size and may clip rows.
 - Fonts: Hindi, Chinese and Korean need a system font with those scripts; Herdr falls back to what the system has.
 - Translations other than English were machine-made and not checked by native speakers.

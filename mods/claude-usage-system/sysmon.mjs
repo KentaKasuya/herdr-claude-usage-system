@@ -7,6 +7,7 @@
 import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 const DIR = path.join(os.homedir(), ".claude", "claude-usage-system");
 const OUT = path.join(DIR, "sys.json");
@@ -40,6 +41,43 @@ function cpuTimes() {
   return { idle, total };
 }
 
+// Memory in use, in bytes.
+// macOS: os.freemem() leaves out cache the system can reclaim, so it reads far too high.
+// Use vm_stat and the formula behind Activity Monitor's "Memory Used" (app memory + wired
+// + compressed): active + inactive + speculative + wired + compressed - purgeable - file-backed.
+// Elsewhere (and if vm_stat fails): total - free, which on Windows and Linux already
+// counts reclaimable cache as free.
+function parseVmStat(text) {
+  const size = Number(/page size of (\d+) bytes/.exec(text)?.[1]);
+  if (!size) return null;
+  const get = (name) => {
+    const m = new RegExp(`^${name}:\\s+(\\d+)`, "m").exec(text);
+    return m ? Number(m[1]) : null;
+  };
+  const f = {
+    active: get("Pages active"),
+    inactive: get("Pages inactive"),
+    speculative: get("Pages speculative"),
+    wired: get("Pages wired down"),
+    compressed: get("Pages occupied by compressor"),
+    purgeable: get("Pages purgeable"),
+    fileBacked: get("File-backed pages"),
+  };
+  if (Object.values(f).some((v) => v == null)) return null;
+  const pages = f.active + f.inactive + f.speculative + f.wired + f.compressed - f.purgeable - f.fileBacked;
+  return pages > 0 ? pages * size : null;
+}
+
+function memUsed(total) {
+  if (process.platform === "darwin") {
+    try {
+      const used = parseVmStat(execFileSync("vm_stat", { encoding: "utf8", timeout: 2000 }));
+      if (used != null) return Math.min(used, total);
+    } catch { /* fall back below */ }
+  }
+  return total - os.freemem();
+}
+
 // The machine's language (e.g. "ja-JP"), for when the mod can't tell.
 let LOCALE = null;
 try { LOCALE = Intl.DateTimeFormat().resolvedOptions().locale; } catch { }
@@ -53,11 +91,10 @@ function sample() {
   const cpu = dt > 0 ? (1 - (cur.idle - prev.idle) / dt) * 100 : 0;
   prev = cur;
   const total = os.totalmem();
-  const free = os.freemem();
   const data = {
     updatedAt: Math.floor(Date.now() / 1000),
     cpuPct: Math.round(cpu * 10) / 10,
-    memUsed: total - free,
+    memUsed: memUsed(total),
     memTotal: total,
     locale: LOCALE,
   };
