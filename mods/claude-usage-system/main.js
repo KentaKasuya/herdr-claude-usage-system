@@ -249,13 +249,23 @@ export default class ClaudeUsageSystem extends View {
 
   // sysmon.mjs exits after about 9 minutes (exec allows 10), so start it again each time.
   // It refuses to run twice, so an extra start is harmless.
+  // If "node" can't be started (macOS apps don't see a PATH that nvm sets in .zshrc), the next
+  // try goes through the user's shell in interactive mode, which reads it; a failure flips back.
   startMonitor(cx) {
     cx.spawn(async (cx) => {
+      let viaShell = false;
       for (;;) {
         try {
-          await exec("node", [this.monitor], { timeout: SYS_RUN_TIMEOUT });
+          if (viaShell) {
+            // 127: the shell started but found no node, so go back to trying it directly.
+            const r = await exec("/bin/sh", ["-c", 'exec "${SHELL:-/bin/sh}" -ic "exec node \\"\\$0\\"" "$1"', "sh", this.monitor],
+              { timeout: SYS_RUN_TIMEOUT });
+            if (r?.code === 127) viaShell = false;
+          } else {
+            await exec("node", [this.monitor], { timeout: SYS_RUN_TIMEOUT });
+          }
         } catch {
-          // Node.js missing or the start failed: wait and try again.
+          viaShell = !viaShell;
         }
         await cx.sleep(5000);
       }
