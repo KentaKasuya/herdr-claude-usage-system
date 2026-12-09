@@ -16,7 +16,7 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { home, appHome, readTextFile, run, theme, checking, exec, nextCommand } from "herdr";
+import { home, appHome, readTextFile, run, theme, checking, exec, nextCommand, settings } from "herdr";
 
 const MOD = "claude-usage-system";
 const READ_MS = 15000;          // re-read usage.json (statusLine updates about every 60 s)
@@ -28,6 +28,7 @@ const SYS_STALE_SEC = 20;       // older than this: hide the CPU and memory rows
 const SYS_RUN_TIMEOUT = 10 * 60 * 1000; // exec's upper limit; sysmon.mjs exits before it
 const GB = 1024 ** 3;
 const PAD_Y = 7;                // top and bottom padding of the block
+const BORDER = 1;               // the layout block's border width, inside its size
 
 // One entry per language. `units` are the suffixes for days, hours and minutes, joined by `sep`.
 function lang(o) {
@@ -191,6 +192,10 @@ function ago(L, sec) {
   return L.ago(L.dur(Math.round(sec / 86400), 0, 0));
 }
 
+function zoom() {
+  try { const z = Number(settings()?.zoom); return z > 0 ? z : 1; } catch { return 1; }
+}
+
 const clamp = (p) => Math.max(0, Math.min(100, p));
 
 export default class ClaudeUsageSystem extends View {
@@ -306,8 +311,9 @@ export default class ClaudeUsageSystem extends View {
 
   // Fit the block to the content's measured height plus the vertical padding, so rows never
   // clip whatever the font, zoom or language. The content doesn't stretch, so this can't loop.
+  // on_size_change reports window px, while layout sizes are scaled by the zoom: divide by it.
   fit(contentHeight) {
-    const px = Math.ceil(contentHeight) + 2 * PAD_Y;
+    const px = Math.ceil(contentHeight / zoom()) + 2 * (PAD_Y + BORDER);
     if (Math.abs(px - this.height) < 1) return;
     this.height = px;
     if (!checking()) run("layout.resize", { id: this.block, px });
@@ -326,7 +332,7 @@ export default class ClaudeUsageSystem extends View {
 
     const root = v_flex().id(MOD).size_full().min_h(0).bg(t.chrome).text_color(t.foreground)
       .px(11).py(PAD_Y).overflow_hidden()
-      .on_size_change((size, cx) => { this.width = size.width; cx.notify(); });
+      .on_size_change((size, cx) => { this.width = size.width / zoom(); cx.notify(); });
     // Everything goes in `body`, which keeps its natural height; its size sets the block's.
     const body = v_flex().id(`${MOD}-body`).w_full().flex_none().gap(4)
       .on_size_change((size) => this.fit(size.height));

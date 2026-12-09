@@ -25,7 +25,7 @@ When the block is narrower than 160px, it shows only the rounded percentages sta
 
 ## How it behaves
 
-- The block sets its own height to fit: `18 + rows × 27 + 16` px for the Claude part, plus `9 + 2 × 27` px when the CPU and memory rows show.
+- The block sets its own height to fit: `18 + rows × 27 + 16` px for the Claude part, plus `9 + 2 × 27` px when the CPU and memory rows show, plus its 1px border. The measured height is in window pixels, while layout sizes are scaled by Herdr's zoom, so it is divided by `settings().zoom` first; otherwise the block comes out short at any zoom below 1 and clips the last row.
 - The countdown redraws every 30 s; usage.json is re-read every 15 s; sys.json every 3 s.
 - If usage.json is more than 2 hours old (no Claude Code session running), the Claude rows dim to 55% opacity. CPU and memory never dim.
 - If sys.json is more than 20 s old (the sampler isn't running, e.g. Node.js missing), the divider and the CPU and memory rows disappear.
@@ -35,7 +35,7 @@ When the block is narrower than 160px, it shows only the rounded percentages sta
 ## Built from
 
 - `mods/claude-usage-system/`:
-  - `main.js`: the view. `herdr` functions: `home`, `appHome`, `readTextFile`, `exec`, `run("layout.resize", {id, px})`, `theme`, `checking`, `nextCommand`; `cx.timer.every`, `cx.spawn`, `cx.sleep`; `localStorage`.
+  - `main.js`: the view. `herdr` functions: `home`, `appHome`, `readTextFile`, `exec`, `run("layout.resize", {id, px})`, `theme`, `checking`, `nextCommand`, `settings` (for `zoom`); `cx.timer.every`, `cx.spawn`, `cx.sleep`; `localStorage`.
   - `mod.json`: `"place": "none"` and the 16 `palette` entries, each running `claude-usage-system.lang-<code>` (or `lang-auto`), delivered to the view through `nextCommand()`.
   - `statusline.mjs` (Node.js): Claude Code's `statusLine` command. It reads the statusLine JSON on stdin and writes its `rate_limits` (`used_percentage`, `resets_at`) to `~/.claude/claude-usage-system/usage.json` as `{ updatedAt, windows: { <key>: { usedPct, resetsAt, seenAt } } }`. Several sessions write to the same file and an idle one repeats old numbers, so per window it keeps the later `resetsAt`, and for the same window the higher `usedPct`. `--then "<command>"` runs a previous statusLine command with the same input and prints its output, so an existing status line keeps working.
   - `sysmon.mjs` (Node.js): started by the view with `exec("node", [sysmon.mjs])`. Every 3 s it writes `~/.claude/claude-usage-system/sys.json` as `{ updatedAt, cpuPct, memUsed, memTotal, locale }`. CPU is the busy share of `os.cpus()` times between samples. Memory on Windows and Linux is `os.totalmem() - os.freemem()`; on macOS it runs `vm_stat` and uses Activity Monitor's "Memory Used" formula (active + inactive + speculative + wired + compressed - purgeable - file-backed pages, times the page size), falling back to `totalmem - freemem` if that fails. It exits after 9 minutes because `exec` allows at most 10; the view waits 5 s and starts it again. `sysmon.lock` (its PID) keeps a second copy from running.
