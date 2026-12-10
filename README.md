@@ -6,9 +6,9 @@ A Herdr mod that puts the usage limits of your coding agents (Claude Code, Codex
 
 - **Agent limits:** one heading per agent, with its icon, then a row per limit window (5-hour and 7-day): the percentage used, a bar, the time left and when it resets.
   - **Claude:** from Claude Code's status line.
-  - **Codex:** from Codex's own session logs (`~/.codex/sessions`); nothing to set up.
+  - **Codex:** from Codex's own session logs (`~/.codex/sessions`); nothing to set up. If you set `CODEX_HOME` for Codex, Herdr needs the same setting in its environment.
   - **Antigravity:** from the Antigravity CLI (`agy`) status line. Gemini's limits show always; the third-party model limits appear once you use them.
-- **Hide an agent:** the chevron at the right of a heading hides or shows that agent's bars. The heading stays, and the choice is remembered.
+- **Hide an agent:** the chevron at the right of a heading hides or shows that agent's bars. The heading stays, and the choice is remembered. (Sidebar only: the bottom-bar mode below shows every agent.)
 - **This machine:** CPU and memory use (with GB used / total), updated every 3 seconds.
 - **Hover** a heading to see when its numbers were last updated, or a row to see the full reset time.
 - **15 languages:** English, Simplified Chinese, Traditional Chinese, Korean, Spanish, Portuguese, French, German, Italian, Russian, Polish, Turkish, Vietnamese, Indonesian and Hindi. It follows your system language and falls back to English; pick another with the command palette (`Claude Usage + System: Language → …`).
@@ -68,7 +68,7 @@ By hand:
 
 5. Run `herdr-app check ~/.config/herdr-app/mods/claude-usage-system`.
 
-CPU and memory show within a few seconds, and Codex within 30 seconds if you have used it. Claude and Antigravity show after their next reply.
+CPU and memory show within a few seconds, and Codex within about a minute if you have used it. Claude and Antigravity show after their next reply.
 
 ## How it works
 
@@ -81,7 +81,8 @@ CPU and memory show within a few seconds, and Codex within 30 seconds if you hav
 Set them as `"props"` in the block's `content`:
 
 - `"block": "<id>"`: the block's id, if it isn't `claude-usage-system`. The mod resizes that block to fit its rows.
-- `"horizontal": true`: one row of meters for a full-width bar along the bottom of the window instead of the sidebar. It moves groups to a second line when the window is too narrow.
+- `"horizontal": true`: one row of meters for a full-width bar instead of the sidebar layout. It only changes how the block draws: put the block in a full-width spot yourself, e.g. turn the layout's root into a `column` holding the old root `row` and then this block. Groups move to a second line when the window is too narrow. The chevrons don't show in this mode.
+- `"border": <px>`: the block's border width, so the mod sizes the block right (default 1, or 0 with `horizontal`). It doesn't draw the border; match it to the block's `"border"` in the layout.
 
 ## Adding a language
 

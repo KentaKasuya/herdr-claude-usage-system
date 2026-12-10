@@ -46,7 +46,7 @@ When the block is narrower than 160px, it shows each agent's icon with its round
     - default (Claude Code): `rate_limits` (`used_percentage`, `resets_at`) into `usage.json`;
     - `--source agy` (Antigravity CLI): `quota` (`{ <bucket>: { remaining_fraction, reset_time } }`, buckets such as `gemini-5h`, `gemini-weekly`, `3p-5h`, `3p-weekly`) into `agy.json`, with used = (1 - remaining_fraction) × 100; the raw `quota` is kept alongside. An unused bucket reports a reset time of 1970, read as "no window running".
 
-    Several sessions write to the same file and an idle one repeats old numbers, so per window it keeps the later `resetsAt`, and for the same window the higher `usedPct`. It writes a temp file and renames it; if the rename fails (two sessions at once on Windows), it deletes the temp file. `--then "<command>"` runs a previous statusLine command with the same input and prints its output, so an existing status line keeps working.
+    Several sessions write to the same file and an idle one repeats old numbers, so per window it compares the stored entry with the new one: if either has no `resetsAt`, the new one wins; if the reset times differ by more than 60 s, the later one wins; otherwise (the same window) the higher `usedPct` wins. It writes a temp file and renames it; if the rename fails (two sessions at once on Windows), it deletes the temp file. `--then "<command>"` runs a previous statusLine command with the same input and prints its output, so an existing status line keeps working.
   - `sysmon.mjs` (Node.js): started by the view with `exec("node", [sysmon.mjs])`; on macOS, if `node` can't be started (nvm sets PATH in `.zshrc`), the next try goes through `$SHELL -ic`.
     - Every 3 s it writes `sys.json` as `{ updatedAt, cpuPct, memUsed, memTotal, locale }`. CPU is the busy share of `os.cpus()` times between samples. Memory on Windows and Linux is `os.totalmem() - os.freemem()`; on macOS it runs `vm_stat` and uses Activity Monitor's "Memory Used" formula (active + inactive + speculative + wired + compressed - purgeable - file-backed pages, times the page size), falling back to `totalmem - freemem` if that fails.
     - Every 30 s it reads Codex's limits: the last 1 MB of the 4 newest `rollout-*.jsonl` files in the 2 newest day folders of `$CODEX_HOME/sessions` (default `~/.codex/sessions/YYYY/MM/DD/`), finds the last event with `rate_limits` (`limit_id` `codex`), picks the newest by its timestamp in milliseconds, and writes `codex.json` in the same shape as `usage.json`. `primary` and `secondary` are keyed by `window_minutes`: 300 is `five_hour`, 10080 is `seven_day`. It writes only when something changed. Some plans report only the weekly window.
@@ -59,7 +59,7 @@ When the block is narrower than 160px, it shows each agent's icon with its round
     "size": { "px": 88 }, "border": { "width": 1, "color": "border" } }
   ```
 
-  If the block's id is different, pass it as `"props": { "block": "<id>" }` so the mod can resize it. `"props": { "horizontal": true }` draws one row of meters (each agent's name and icon followed by its windows as `5h ▬ 1% 3h 14m`, then CPU and Mem) for a full-width bar along the bottom of the window, moving groups to more lines when it is too narrow; its border defaults to 0 (`"border"` prop).
+  If the block's id is different, pass it as `"props": { "block": "<id>" }` so the mod can resize it. `"props": { "horizontal": true }` draws one row of meters (each agent's name and icon followed by its windows as `5h ▬ 1% 3h 14m`, then CPU and Mem) for a full-width bar along the bottom of the window, moving groups to more lines when it is too narrow; the prop only changes the drawing, so the block must sit somewhere full-width, e.g. a root `column` holding the old root `row` and then this block. The chevrons don't show in this mode, and closed agents show anyway. `"border": <px>` tells the mod the block's border width for sizing (default 1, or 0 with `horizontal`); it doesn't draw one, so match the layout block's `"border"`.
 - Claude Code: in `~/.claude/settings.json`,
 
   ```json
@@ -70,7 +70,7 @@ When the block is narrower than 160px, it shows each agent's icon with its round
 
   With an existing statusLine command, keep it: `... statusline.mjs --then "<previous command>"`.
 - Antigravity CLI: in `~/.gemini/antigravity-cli/settings.json`, `"statusLine": { "type": "command", "command": "node ~/.config/herdr-app/mods/claude-usage-system/statusline.mjs --source agy --then \"<previous command>\"" }` (without `--then` if there was none).
-- Codex: nothing to set up.
+- Codex: nothing to set up. `sysmon.mjs` reads `CODEX_HOME` from Herdr's environment, so a custom Codex home set only in a shell isn't seen.
 - No art of its own (the icons are Herdr's), no network access.
 
 ## Watch out
@@ -89,7 +89,7 @@ When the block is narrower than 160px, it shows each agent's icon with its round
 
 - `herdr-app check ~/.config/herdr-app/mods/claude-usage-system` passes.
 - After a Claude Code reply, `~/.claude/claude-usage-system/usage.json` exists and the block shows a Claude group with its windows, percentages and time left.
-- With Codex used recently, `codex.json` appears within 30 s and a Codex group shows; after an Antigravity CLI reply, `agy.json` exists and an Antigravity group shows.
+- With Codex used recently, `codex.json` appears within 30 s and a Codex group shows within about 45 s; after an Antigravity CLI reply, `agy.json` exists and an Antigravity group shows.
 - Clicking a chevron hides that agent's rows and leaves its heading; after restarting Herdr it is still hidden.
 - Within a few seconds of Herdr starting, `sys.json` updates every 3 s and the CPU and memory rows show; the memory numbers match the system's own monitor.
 - The block's height fits its rows with nothing clipped.
