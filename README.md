@@ -1,8 +1,8 @@
-# Claude Usage + System for Herdr
+# Usage Glance: Agents + System for Herdr
 
-A Herdr mod that puts the usage limits of your coding agents (Claude Code, Codex and Antigravity CLI) and your machine's CPU and memory in one small sidebar block.
+Your coding agents' usage limits (Claude Code, Codex and Antigravity CLI) and your machine's CPU and memory, side by side in one tiny Herdr sidebar block. No network, no dependencies.
 
-![Claude Usage + System](preview.png)
+![Usage Glance: Agents + System](preview.png)
 
 - **Agent limits:** one heading per agent, with its icon, then a row per limit window (5-hour and 7-day): the percentage used, a bar, the time left and when it resets.
   - **Claude:** from Claude Code's status line.
@@ -11,7 +11,7 @@ A Herdr mod that puts the usage limits of your coding agents (Claude Code, Codex
 - **Hide an agent:** the chevron at the right of a heading hides or shows that agent's bars. The heading stays, and the choice is remembered. (Sidebar only: the bottom-bar mode below shows every agent.)
 - **This machine:** CPU and memory use (with GB used / total), updated every 3 seconds.
 - **Hover** a heading to see when its numbers were last updated, or a row to see the full reset time.
-- **15 languages:** English, Simplified Chinese, Traditional Chinese, Korean, Spanish, Portuguese, French, German, Italian, Russian, Polish, Turkish, Vietnamese, Indonesian and Hindi. It follows your system language and falls back to English; pick another with the command palette (`Claude Usage + System: Language → …`).
+- **15 languages:** English, Simplified Chinese, Traditional Chinese, Korean, Spanish, Portuguese, French, German, Italian, Russian, Polish, Turkish, Vietnamese, Indonesian and Hindi. It follows your system language and falls back to English; pick another with the command palette (`Usage Glance: Language → …`).
 
 An agent you don't use simply doesn't show up. Numbers older than 2 hours are dimmed: that agent hasn't run lately, so they may be out of date.
 
@@ -24,6 +24,8 @@ An agent you don't use simply doesn't show up. Numbers older than 2 hours are di
 ## Install
 
 The easy way: ask the Claude Code agent inside Herdr to add the mod from this repository. `RECIPE.md` tells it how.
+
+The mod was called Claude Usage + System at first. Its folder, block id, commands and data folder keep that name (`claude-usage-system`), so existing setups keep working.
 
 By hand:
 

@@ -1,84 +1,84 @@
 {
   "place": "none",
-  "title": "Claude Usage + System",
+  "title": "Usage Glance: Agents + System",
   "palette": [
     {
-      "title": "Claude Usage + System: Language → Auto (system)",
+      "title": "Usage Glance: Language → Auto (system)",
       "command": "claude-usage-system.lang-auto",
       "words": "language locale auto"
     },
     {
-      "title": "Claude Usage + System: Language → English",
+      "title": "Usage Glance: Language → English",
       "command": "claude-usage-system.lang-en",
       "words": "language locale en"
     },
     {
-      "title": "Claude Usage + System: Language → 简体中文 (Simplified Chinese)",
+      "title": "Usage Glance: Language → 简体中文 (Simplified Chinese)",
       "command": "claude-usage-system.lang-zh",
       "words": "language locale zh"
     },
     {
-      "title": "Claude Usage + System: Language → 繁體中文 (Traditional Chinese)",
+      "title": "Usage Glance: Language → 繁體中文 (Traditional Chinese)",
       "command": "claude-usage-system.lang-zh-TW",
       "words": "language locale zh-TW"
     },
     {
-      "title": "Claude Usage + System: Language → 한국어 (Korean)",
+      "title": "Usage Glance: Language → 한국어 (Korean)",
       "command": "claude-usage-system.lang-ko",
       "words": "language locale ko"
     },
     {
-      "title": "Claude Usage + System: Language → Español (Spanish)",
+      "title": "Usage Glance: Language → Español (Spanish)",
       "command": "claude-usage-system.lang-es",
       "words": "language locale es"
     },
     {
-      "title": "Claude Usage + System: Language → Português (Portuguese)",
+      "title": "Usage Glance: Language → Português (Portuguese)",
       "command": "claude-usage-system.lang-pt",
       "words": "language locale pt"
     },
     {
-      "title": "Claude Usage + System: Language → Français (French)",
+      "title": "Usage Glance: Language → Français (French)",
       "command": "claude-usage-system.lang-fr",
       "words": "language locale fr"
     },
     {
-      "title": "Claude Usage + System: Language → Deutsch (German)",
+      "title": "Usage Glance: Language → Deutsch (German)",
       "command": "claude-usage-system.lang-de",
       "words": "language locale de"
     },
     {
-      "title": "Claude Usage + System: Language → Italiano (Italian)",
+      "title": "Usage Glance: Language → Italiano (Italian)",
       "command": "claude-usage-system.lang-it",
       "words": "language locale it"
     },
     {
-      "title": "Claude Usage + System: Language → Русский (Russian)",
+      "title": "Usage Glance: Language → Русский (Russian)",
       "command": "claude-usage-system.lang-ru",
       "words": "language locale ru"
     },
     {
-      "title": "Claude Usage + System: Language → Polski (Polish)",
+      "title": "Usage Glance: Language → Polski (Polish)",
       "command": "claude-usage-system.lang-pl",
       "words": "language locale pl"
     },
     {
-      "title": "Claude Usage + System: Language → Türkçe (Turkish)",
+      "title": "Usage Glance: Language → Türkçe (Turkish)",
       "command": "claude-usage-system.lang-tr",
       "words": "language locale tr"
     },
     {
-      "title": "Claude Usage + System: Language → Tiếng Việt (Vietnamese)",
+      "title": "Usage Glance: Language → Tiếng Việt (Vietnamese)",
       "command": "claude-usage-system.lang-vi",
       "words": "language locale vi"
     },
     {
-      "title": "Claude Usage + System: Language → Bahasa Indonesia (Indonesian)",
+      "title": "Usage Glance: Language → Bahasa Indonesia (Indonesian)",
       "command": "claude-usage-system.lang-id",
       "words": "language locale id"
     },
     {
-      "title": "Claude Usage + System: Language → हिन्दी (Hindi)",
+      "title": "Usage Glance: Language → हिन्दी (Hindi)",
       "command": "claude-usage-system.lang-hi",
       "words": "language locale hi"
     }

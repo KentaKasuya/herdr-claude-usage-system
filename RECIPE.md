@@ -1,8 +1,8 @@
-# Claude Usage + System
+# Usage Glance: Agents + System
 
 A small block in the sidebar that shows how much of each coding agent's plan you have used: Claude Code, Codex and Antigravity CLI, each under a heading with its icon and a row per limit window (5-hour, 7-day) with a bar and the time left until it resets. Below a thin divider: this machine's CPU and memory use. Text follows your system language (15 languages), and you can pick another from the command palette.
 
-![Claude Usage + System](preview.png)
+![Usage Glance: Agents + System](preview.png)
 
 ## What you see
 
@@ -34,7 +34,7 @@ When the block is narrower than 160px, it shows each agent's icon with its round
 - Antigravity's third-party buckets (`3p-5h`, `3p-weekly`) are hidden while unused (no reset time and 0%).
 - If sys.json is more than 20 s old (the sampler isn't running, e.g. Node.js missing), the divider and the CPU and memory rows disappear.
 - Chevrons: which agents are closed is kept in the mod's `localStorage` under `collapsed` (e.g. `{"codex":true}`) and survives restarts.
-- Language: the machine's language if it is one of `en zh zh-TW ko es pt fr de it ru pl tr vi id hi` (Traditional Chinese for zh-TW, zh-HK, zh-MO and zh-Hant), otherwise English. Command palette entries `Claude Usage + System: Language → …` pick one (16 entries: Auto and the 15 languages); the choice is kept in `localStorage` under `lang` and survives restarts. `Auto (system)` clears it.
+- Language: the machine's language if it is one of `en zh zh-TW ko es pt fr de it ru pl tr vi id hi` (Traditional Chinese for zh-TW, zh-HK, zh-MO and zh-Hant), otherwise English. Command palette entries `Usage Glance: Language → …` pick one (16 entries: Auto and the 15 languages); the choice is kept in `localStorage` under `lang` and survives restarts. `Auto (system)` clears it.
 - Herdr hot-reloads the module into the running copy without calling `init` again, so the view checks its own state (`ensureState()`) before each read, render and resize, and moves state from an older version into the current shape.
 
 ## Built from
@@ -93,5 +93,5 @@ When the block is narrower than 160px, it shows each agent's icon with its round
 - Clicking a chevron hides that agent's rows and leaves its heading; after restarting Herdr it is still hidden.
 - Within a few seconds of Herdr starting, `sys.json` updates every 3 s and the CPU and memory rows show; the memory numbers match the system's own monitor.
 - The block's height fits its rows with nothing clipped.
-- `Claude Usage + System: Language → Deutsch` in the command palette switches the text to German; `Auto (system)` switches back.
+- `Usage Glance: Language → Deutsch` in the command palette switches the text to German; `Auto (system)` switches back.
 - With `--then "<previous command>"`, the previous status line still shows in Claude Code and in the Antigravity CLI.

@@ -1,4 +1,4 @@
-// Claude Usage + System: a sidebar block with the usage limits of Claude Code, Codex and
+// Usage Glance: Agents + System: a sidebar block with the usage limits of Claude Code, Codex and
 // Antigravity CLI (5-hour and weekly windows, with the time left until each resets) and this
 // machine's CPU and memory. Each agent's heading has a chevron that hides or shows its rows.
 //
@@ -17,7 +17,7 @@
 // full-width bar; props.border is the block's border width (default 1, or 0 when horizontal).
 //
 // Language: follows the machine's language; anything not in STRINGS falls back to English.
-// The command palette ("Claude Usage + System: Language → …") picks one by hand, kept in
+// The command palette ("Usage Glance: Language → …") picks one by hand, kept in
 // localStorage "lang". To add a language, add an entry to STRINGS and a line to mod.json's palette.
 
 import { View, div, image, svg } from "gpui-kit";
